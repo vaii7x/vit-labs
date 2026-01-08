@@ -1,0 +1,25 @@
+(() => {
+  // Target inputs, textareas, and contenteditable areas
+  const sels = 'input, textarea, [contenteditable]';
+  const els = Array.from(document.querySelectorAll(sels));
+
+  // Remove inline paste blockers
+  els.forEach(el => { el.onpaste = null; });
+
+  // Stop any framework/global listeners from cancelling paste
+  const stopAll = e => {
+    // If the site cancels paste via beforeinput, block that too
+    if (e.type === 'beforeinput' && e.inputType !== 'insertFromPaste') return;
+    e.stopImmediatePropagation();
+  };
+  ['paste', 'beforeinput'].forEach(t =>
+    window.addEventListener(t, stopAll, true)
+  );
+  els.forEach(el =>
+    ['paste', 'beforeinput'].forEach(t =>
+      el.addEventListener(t, stopAll, true)
+    )
+  );
+
+  console.log('Paste unblocked for', els.length, 'editable elements.');
+})();
